@@ -1,0 +1,68 @@
+{
+ "schema_str": "fry-gh-version/2",
+ "software_str": "HR204 Native GLB SDK",
+ "slug_str": "glb_repair",
+ "version_str": "1.1.0",
+ "dir_str": "_261130_1514_v1.1.0_ci_f68b93",
+ "created_at_str": "2026-11-30T15:14:29-0800",
+ "targets": {
+  "darwin-arm64": {
+   "input": "inputs/darwin-arm64__darwin-arm64.zip",
+   "sha256_str": "d6d81167e2e2188b9b1d6427d84b2800592cc20f3f1f82041f37a4546011edea",
+   "size_int": 971328,
+   "kind": "kit",
+   "exe": "bin/fry_native_glb_cli",
+   "steps": [
+    {
+     "name": "Independent native GLB file and ABI verification",
+     "cmd": [
+      "{python}",
+      "{root}/probe.py",
+      "{root}",
+      "{out}/selftest/selftest_report.json"
+     ],
+     "expect_rc": 0,
+     "expect_out": [
+      "HR204-native-file-roundtrip-pass"
+     ],
+     "timeout_s": 180,
+     "cwd": "{out}"
+    }
+   ],
+   "deliverables": [
+    "{out}/selftest/selftest_report.json"
+   ],
+   "input_release_str": "transport-glb_repair-261130_1514_v1.1.0_ci_f68b93",
+   "input_asset_str": "darwin-arm64__d6d81167e2e2188b.zip"
+  },
+  "darwin-x64": {
+   "input": "inputs/darwin-x64__darwin-x64.zip",
+   "sha256_str": "c9a72d470f624b4cb165261ad62374c69bb3aee9867b539305a804fda4fe89bd",
+   "size_int": 1029508,
+   "kind": "kit",
+   "exe": "bin/fry_native_glb_cli",
+   "steps": [
+    {
+     "name": "Independent native GLB file and ABI verification",
+     "cmd": [
+      "{python}",
+      "{root}/probe.py",
+      "{root}",
+      "{out}/selftest/selftest_report.json"
+     ],
+     "expect_rc": 0,
+     "expect_out": [
+      "HR204-native-file-roundtrip-pass"
+     ],
+     "timeout_s": 180,
+     "cwd": "{out}"
+    }
+   ],
+   "deliverables": [
+    "{out}/selftest/selftest_report.json"
+   ],
+   "input_release_str": "transport-glb_repair-261130_1514_v1.1.0_ci_f68b93",
+   "input_asset_str": "darwin-x64__c9a72d470f624b4c.zip"
+  }
+ }
+}
