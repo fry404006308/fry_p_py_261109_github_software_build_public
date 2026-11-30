@@ -1,0 +1,200 @@
+{
+ "schema_str": "fry-gh-version/2",
+ "software_str": "GLB修复软件",
+ "slug_str": "glb_repair",
+ "version_str": "2.24.0",
+ "dir_str": "_261130_0252_v2.24.0_ci_a0ec18",
+ "created_at_str": "2026-11-30T02:52:21-0800",
+ "targets": {
+  "darwin-arm64": {
+   "input": "inputs/darwin-arm64__GLB修复软件_v2.24.0_darwin-arm64.zip",
+   "sha256_str": "efe6f1732f7c51578a41e1e623631c7b9b25c0cfcc97146b97b982694f08317f",
+   "size_int": 556885039,
+   "kind": "app",
+   "exe": "GLB修复软件.app/Contents/MacOS/GLB修复软件",
+   "steps": [
+    {
+     "name": "装 Blender 5.2.2 + 3D Print Toolbox（Windows 另放 Mesa 软件 OpenGL）",
+     "cmd": [
+      "{python}",
+      "{assets}/ci_prepare.py",
+      "{exe}",
+      "{assets}",
+      "5.2.2"
+     ],
+     "cwd": "{out}",
+     "timeout_s": 2400,
+     "expect_rc": 0,
+     "expect_out": [
+      "ci-prepare-ok"
+     ]
+    },
+    {
+     "name": "selftest",
+     "cmd": [
+      "{exe}",
+      "--selftest",
+      "{out}/selftest"
+     ],
+     "cwd": "{out}",
+     "timeout_s": 3600,
+     "expect_rc": 0,
+     "expect_files": [
+      "{out}/selftest/selftest_report.json"
+     ],
+     "env": {}
+    },
+    {
+     "name": "自检报告摘要（只打印，不判）",
+     "cmd": [
+      "{python}",
+      "-c",
+      "import json,sys,pathlib;p=pathlib.Path(sys.argv[1]);d=json.loads(p.read_text(encoding='utf-8')) if p.is_file() else None;print('自检报告不存在' if d is None else '自检：%d 项必需失败 / 共 %d 项' % (d['n_fail_int'], d['n_check_int']));[print('  ✗', r.get('name_str'), (r.get('error_str') or '')[:300], '\\n', (r.get('traceback_str') or '')[-1500:]) for r in (d or {}).get('result_list', []) if not r.get('ok_bool')];logs=sorted(p.parent.glob('gui_logs/**/*.log'));[print('== gui 日志', f.name, '\\n', ''.join(l for l in f.read_text(encoding='utf-8',errors='replace').splitlines(True) if any(k in l for k in ('viewer','3D','Error','error','VTK','vtk','OpenGL','Traceback','Exception')))[-3000:]) for f in logs[-3:]]",
+      "{out}/selftest/selftest_report.json"
+     ],
+     "cwd": "{out}",
+     "timeout_s": 60,
+     "expect_rc": 0
+    },
+    {
+     "name": "Native GLB job SDK, accepted output and exclusive destination",
+     "cmd": [
+      "{python}",
+      "-c",
+      "import ctypes as c,hashlib,json,sys\nfrom pathlib import Path\nsdk,exe,base=map(Path,sys.argv[1:4])\nhashfile=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nassert hashfile(sdk)==sys.argv[4]\nsrc=next((base/'input').glob('*.glb'));expected=next((base/'repair').rglob('*__fixed.glb'))\npr=next((base/'repair').rglob('parameters.json'));dest=base/'sdk-job'\nfn=c.CDLL(str(sdk)).fry_hr200_repair;fn.argtypes=[c.c_char_p]*4;fn.restype=c.c_int\nargs=[str(p).encode() for p in (exe,src,dest,pr)]\nrc=fn(*args);assert rc==0,rc\nassert fn(*args)==2\ngot=next((dest/'result').rglob('*__fixed.glb'));assert hashfile(got)==hashfile(expected)\nreceipt=base/'selftest_report.json';report=json.loads(receipt.read_text());report['sdk203']={'library_sha':hashfile(sdk),'output_sha':hashfile(got),'verified':True,'existing_destination':2};receipt.write_text(json.dumps(report),encoding='utf8')\nprint('sdk203-native-ok')\n",
+      "{root}/sdk203/libfry_hr200.dylib",
+      "{exe}",
+      "{out}/selftest",
+      "7872cf9c79c1626c17ce74e8a7e61254ca095fcfb581cdb7d65f888ce3700aae"
+     ],
+     "expect_rc": 0,
+     "expect_out": [
+      "sdk203-native-ok"
+     ],
+     "timeout_s": 1200,
+     "cwd": "{out}",
+     "env": {
+      "QT_QPA_PLATFORM": "offscreen"
+     }
+    },
+    {
+     "name": "本版业务验证：版本、外部 Blender、运行库和金标准",
+     "cmd": [
+      "{python}",
+      "-c",
+      "import json,sys;d=json.load(open(sys.argv[1],encoding='utf8'));r={v['name_str']:v for v in d['result_list']};assert d['n_fail_int']==0 and r['optical_probe']['detail']['version']==sys.argv[2] and r['optical_probe']['detail']['executed'] and r['imports']['detail']['n_lib_int']>=25;print('ready')",
+      "{out}/selftest/selftest_report.json",
+      "2.24.0"
+     ],
+     "expect_rc": 0,
+     "expect_out": [
+      "ready"
+     ],
+     "timeout_s": 60,
+     "cwd": "{out}"
+    }
+   ],
+   "deliverables": [
+    "{out}/selftest/selftest_report.json"
+   ],
+   "input_release_str": "transport-glb_repair-261130_0252_v2.24.0_ci_a0ec18",
+   "input_asset_str": "darwin-arm64__efe6f1732f7c5157.zip"
+  },
+  "darwin-x64": {
+   "input": "inputs/darwin-x64__GLB修复软件_v2.24.0_darwin-x64.zip",
+   "sha256_str": "8429377645647819e0a3334a9818c3a9d82ab742cf76d87891ac6eccb86c41c6",
+   "size_int": 557930998,
+   "kind": "app",
+   "exe": "GLB修复软件.app/Contents/MacOS/GLB修复软件",
+   "steps": [
+    {
+     "name": "装 Blender 5.2.2 + 3D Print Toolbox（Windows 另放 Mesa 软件 OpenGL）",
+     "cmd": [
+      "{python}",
+      "{assets}/ci_prepare.py",
+      "{exe}",
+      "{assets}",
+      "5.2.2"
+     ],
+     "cwd": "{out}",
+     "timeout_s": 2400,
+     "expect_rc": 0,
+     "expect_out": [
+      "ci-prepare-ok"
+     ]
+    },
+    {
+     "name": "selftest",
+     "cmd": [
+      "{exe}",
+      "--selftest",
+      "{out}/selftest"
+     ],
+     "cwd": "{out}",
+     "timeout_s": 3600,
+     "expect_rc": 0,
+     "expect_files": [
+      "{out}/selftest/selftest_report.json"
+     ],
+     "env": {
+      "FRY_SELFTEST_ALLOW_NO_BLENDER": "1"
+     }
+    },
+    {
+     "name": "自检报告摘要（只打印，不判）",
+     "cmd": [
+      "{python}",
+      "-c",
+      "import json,sys,pathlib;p=pathlib.Path(sys.argv[1]);d=json.loads(p.read_text(encoding='utf-8')) if p.is_file() else None;print('自检报告不存在' if d is None else '自检：%d 项必需失败 / 共 %d 项' % (d['n_fail_int'], d['n_check_int']));[print('  ✗', r.get('name_str'), (r.get('error_str') or '')[:300], '\\n', (r.get('traceback_str') or '')[-1500:]) for r in (d or {}).get('result_list', []) if not r.get('ok_bool')];logs=sorted(p.parent.glob('gui_logs/**/*.log'));[print('== gui 日志', f.name, '\\n', ''.join(l for l in f.read_text(encoding='utf-8',errors='replace').splitlines(True) if any(k in l for k in ('viewer','3D','Error','error','VTK','vtk','OpenGL','Traceback','Exception')))[-3000:]) for f in logs[-3:]]",
+      "{out}/selftest/selftest_report.json"
+     ],
+     "cwd": "{out}",
+     "timeout_s": 60,
+     "expect_rc": 0
+    },
+    {
+     "name": "Native GLB job SDK, accepted output and exclusive destination",
+     "cmd": [
+      "{python}",
+      "-c",
+      "import ctypes as c,hashlib,json,sys\nfrom pathlib import Path\nsdk,exe,base=map(Path,sys.argv[1:4])\nhashfile=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nassert hashfile(sdk)==sys.argv[4]\nsrc=next((base/'input').glob('*.glb'));expected=next((base/'repair').rglob('*__fixed.glb'))\npr=next((base/'repair').rglob('parameters.json'));dest=base/'sdk-job'\nfn=c.CDLL(str(sdk)).fry_hr200_repair;fn.argtypes=[c.c_char_p]*4;fn.restype=c.c_int\nargs=[str(p).encode() for p in (exe,src,dest,pr)]\nrc=fn(*args);assert rc==0,rc\nassert fn(*args)==2\ngot=next((dest/'result').rglob('*__fixed.glb'));assert hashfile(got)==hashfile(expected)\nreceipt=base/'selftest_report.json';report=json.loads(receipt.read_text());report['sdk203']={'library_sha':hashfile(sdk),'output_sha':hashfile(got),'verified':True,'existing_destination':2};receipt.write_text(json.dumps(report),encoding='utf8')\nprint('sdk203-native-ok')\n",
+      "{root}/sdk203/libfry_hr200.dylib",
+      "{exe}",
+      "{out}/selftest",
+      "0c10b0b22c66056ba9780f3f283571c49373fea9f02d9f44d3dc2b46a8038df8"
+     ],
+     "expect_rc": 0,
+     "expect_out": [
+      "sdk203-native-ok"
+     ],
+     "timeout_s": 1200,
+     "cwd": "{out}",
+     "env": {
+      "QT_QPA_PLATFORM": "offscreen"
+     }
+    },
+    {
+     "name": "本版业务验证：版本、外部 Blender、运行库和金标准",
+     "cmd": [
+      "{python}",
+      "-c",
+      "import json,sys;d=json.load(open(sys.argv[1],encoding='utf8'));r={v['name_str']:v for v in d['result_list']};assert d['n_fail_int']==0 and r['optical_probe']['detail']['version']==sys.argv[2] and r['optical_probe']['detail']['executed'] and r['imports']['detail']['n_lib_int']>=25;print('ready')",
+      "{out}/selftest/selftest_report.json",
+      "2.24.0"
+     ],
+     "expect_rc": 0,
+     "expect_out": [
+      "ready"
+     ],
+     "timeout_s": 60,
+     "cwd": "{out}"
+    }
+   ],
+   "deliverables": [
+    "{out}/selftest/selftest_report.json"
+   ],
+   "input_release_str": "transport-glb_repair-261130_0252_v2.24.0_ci_a0ec18",
+   "input_asset_str": "darwin-x64__8429377645647819.zip"
+  }
+ }
+}
