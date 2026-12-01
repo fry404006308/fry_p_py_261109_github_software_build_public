@@ -1,0 +1,68 @@
+{
+ "schema_str": "fry-gh-version/2",
+ "software_str": "HR206 SDK",
+ "slug_str": "glb_repair",
+ "version_str": "1.4.0",
+ "dir_str": "_261201_0113_v1.4.0_ci_db27b1",
+ "created_at_str": "2026-12-01T01:13:45-0800",
+ "targets": {
+  "darwin-arm64": {
+   "input": "inputs/darwin-arm64__darwin-arm64.zip",
+   "sha256_str": "5c656d8be9ed5918a0cc4dad4eab9194bfc031eabd7ef1b96550862495fd29c7",
+   "size_int": 3005793,
+   "kind": "kit",
+   "exe": "bin/fry_native_glb_cli",
+   "steps": [
+    {
+     "name": "HR206 native profile",
+     "cmd": [
+      "{python}",
+      "{root}/probe.py",
+      "{root}",
+      "{out}/selftest/selftest_report.json"
+     ],
+     "expect_rc": 0,
+     "expect_out": [
+      "HR206-native-profile-pass"
+     ],
+     "timeout_s": 900,
+     "cwd": "{out}"
+    }
+   ],
+   "deliverables": [
+    "{out}/selftest/selftest_report.json"
+   ],
+   "input_release_str": "transport-glb_repair-261201_0113_v1.4.0_ci_db27b1",
+   "input_asset_str": "darwin-arm64__5c656d8be9ed5918.zip"
+  },
+  "darwin-x64": {
+   "input": "inputs/darwin-x64__darwin-x64.zip",
+   "sha256_str": "df0e8506a2417ce0f84fec1ffed7fea66c3ffac0b2cd43940a81b04997c6d6c3",
+   "size_int": 3222757,
+   "kind": "kit",
+   "exe": "bin/fry_native_glb_cli",
+   "steps": [
+    {
+     "name": "HR206 native profile",
+     "cmd": [
+      "{python}",
+      "{root}/probe.py",
+      "{root}",
+      "{out}/selftest/selftest_report.json"
+     ],
+     "expect_rc": 0,
+     "expect_out": [
+      "HR206-native-profile-pass"
+     ],
+     "timeout_s": 900,
+     "cwd": "{out}"
+    }
+   ],
+   "deliverables": [
+    "{out}/selftest/selftest_report.json"
+   ],
+   "input_release_str": "transport-glb_repair-261201_0113_v1.4.0_ci_db27b1",
+   "input_asset_str": "darwin-x64__df0e8506a2417ce0.zip"
+  }
+ }
+}
