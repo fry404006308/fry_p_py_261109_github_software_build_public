@@ -1,0 +1,196 @@
+{
+ "schema_str": "fry-gh-version/2",
+ "software_str": "GLB修复软件",
+ "slug_str": "glb_repair",
+ "version_str": "2.26.1",
+ "dir_str": "_261201_0652_v2.26.1_ci_985a46",
+ "created_at_str": "2026-12-01T06:52:14-0800",
+ "targets": {
+  "darwin-arm64": {
+   "input": "inputs/darwin-arm64__GLB修复软件_v2.26.1_darwin-arm64.zip",
+   "sha256_str": "db09d4b7bd97c4e551a95f121039cfc219e053cb6b299e5deefdbe7e713a9783",
+   "size_int": 557230829,
+   "kind": "app",
+   "exe": "GLB修复软件.app/Contents/MacOS/GLB修复软件",
+   "steps": [
+    {
+     "name": "装 Blender 5.2.2 + 3D Print Toolbox（Windows 另放 Mesa 软件 OpenGL）",
+     "cmd": [
+      "{python}",
+      "{assets}/ci_prepare.py",
+      "{exe}",
+      "{assets}",
+      "5.2.2"
+     ],
+     "cwd": "{out}",
+     "timeout_s": 2400,
+     "expect_rc": 0,
+     "expect_out": [
+      "ci-prepare-ok"
+     ]
+    },
+    {
+     "name": "selftest",
+     "cmd": [
+      "{exe}",
+      "--selftest",
+      "{out}/selftest"
+     ],
+     "cwd": "{out}",
+     "timeout_s": 3600,
+     "expect_rc": 0,
+     "expect_files": [
+      "{out}/selftest/selftest_report.json"
+     ],
+     "env": {}
+    },
+    {
+     "name": "自检报告摘要（只打印，不判）",
+     "cmd": [
+      "{python}",
+      "-c",
+      "import json,sys,pathlib;p=pathlib.Path(sys.argv[1]);d=json.loads(p.read_text(encoding='utf-8')) if p.is_file() else None;print('自检报告不存在' if d is None else '自检：%d 项必需失败 / 共 %d 项' % (d['n_fail_int'], d['n_check_int']));[print('  ✗', r.get('name_str'), (r.get('error_str') or '')[:300], '\\n', (r.get('traceback_str') or '')[-1500:]) for r in (d or {}).get('result_list', []) if not r.get('ok_bool')];logs=sorted(p.parent.glob('gui_logs/**/*.log'));[print('== gui 日志', f.name, '\\n', ''.join(l for l in f.read_text(encoding='utf-8',errors='replace').splitlines(True) if any(k in l for k in ('viewer','3D','Error','error','VTK','vtk','OpenGL','Traceback','Exception')))[-3000:]) for f in logs[-3:]]",
+      "{out}/selftest/selftest_report.json"
+     ],
+     "cwd": "{out}",
+     "timeout_s": 60,
+     "expect_rc": 0
+    },
+    {
+     "name": "Native Cocoa preview from the same package",
+     "cmd": [
+      "{exe}",
+      "-c",
+      "from pathlib import Path;import sys,json,selftest;p=Path(sys.argv[1]);d=json.loads((p/'selftest_report.json').read_text('utf8'));r=selftest.check_gui(p);d['native_preview201']=r;(p/'selftest_report.json').write_text(json.dumps(d,ensure_ascii=False),encoding='utf8');assert r['ok_bool'] and r['detail']['preview_loaded_bool'] and sys.argv[2] in r['detail']['window_title_str'];print('native-preview-verified')",
+      "{out}/selftest",
+      "2.26.1"
+     ],
+     "env": {
+      "QT_QPA_PLATFORM": "cocoa"
+     },
+     "expect_rc": 0,
+     "expect_out": [
+      "native-preview-verified"
+     ],
+     "timeout_s": 300,
+     "cwd": "{out}"
+    },
+    {
+     "name": "本版业务验证：版本、外部 Blender、运行库和金标准",
+     "cmd": [
+      "{python}",
+      "-c",
+      "import json,sys;d=json.load(open(sys.argv[1],encoding='utf8'));r={v['name_str']:v for v in d['result_list']};assert d['n_fail_int']==0 and r['optical_probe']['detail']['version']==sys.argv[2] and r['optical_probe']['detail']['executed'] and r['imports']['detail']['n_lib_int']>=25;print('ready')",
+      "{out}/selftest/selftest_report.json",
+      "2.26.1"
+     ],
+     "expect_rc": 0,
+     "expect_out": [
+      "ready"
+     ],
+     "timeout_s": 60,
+     "cwd": "{out}"
+    }
+   ],
+   "deliverables": [
+    "{out}/selftest/selftest_report.json"
+   ],
+   "input_release_str": "transport-glb_repair-261201_0652_v2.26.1_ci_985a46",
+   "input_asset_str": "darwin-arm64__db09d4b7bd97c4e5.zip"
+  },
+  "darwin-x64": {
+   "input": "inputs/darwin-x64__GLB修复软件_v2.26.1_darwin-x64.zip",
+   "sha256_str": "dc8ddda93a649bb30397c7f5ef15ec64ad24812df7f01110734cbfd04ad48992",
+   "size_int": 558461886,
+   "kind": "app",
+   "exe": "GLB修复软件.app/Contents/MacOS/GLB修复软件",
+   "steps": [
+    {
+     "name": "装 Blender 5.2.2 + 3D Print Toolbox（Windows 另放 Mesa 软件 OpenGL）",
+     "cmd": [
+      "{python}",
+      "{assets}/ci_prepare.py",
+      "{exe}",
+      "{assets}",
+      "5.2.2"
+     ],
+     "cwd": "{out}",
+     "timeout_s": 2400,
+     "expect_rc": 0,
+     "expect_out": [
+      "ci-prepare-ok"
+     ]
+    },
+    {
+     "name": "selftest",
+     "cmd": [
+      "{exe}",
+      "--selftest",
+      "{out}/selftest"
+     ],
+     "cwd": "{out}",
+     "timeout_s": 3600,
+     "expect_rc": 0,
+     "expect_files": [
+      "{out}/selftest/selftest_report.json"
+     ],
+     "env": {
+      "FRY_SELFTEST_ALLOW_NO_BLENDER": "1"
+     }
+    },
+    {
+     "name": "自检报告摘要（只打印，不判）",
+     "cmd": [
+      "{python}",
+      "-c",
+      "import json,sys,pathlib;p=pathlib.Path(sys.argv[1]);d=json.loads(p.read_text(encoding='utf-8')) if p.is_file() else None;print('自检报告不存在' if d is None else '自检：%d 项必需失败 / 共 %d 项' % (d['n_fail_int'], d['n_check_int']));[print('  ✗', r.get('name_str'), (r.get('error_str') or '')[:300], '\\n', (r.get('traceback_str') or '')[-1500:]) for r in (d or {}).get('result_list', []) if not r.get('ok_bool')];logs=sorted(p.parent.glob('gui_logs/**/*.log'));[print('== gui 日志', f.name, '\\n', ''.join(l for l in f.read_text(encoding='utf-8',errors='replace').splitlines(True) if any(k in l for k in ('viewer','3D','Error','error','VTK','vtk','OpenGL','Traceback','Exception')))[-3000:]) for f in logs[-3:]]",
+      "{out}/selftest/selftest_report.json"
+     ],
+     "cwd": "{out}",
+     "timeout_s": 60,
+     "expect_rc": 0
+    },
+    {
+     "name": "Native Cocoa preview from the same package",
+     "cmd": [
+      "{exe}",
+      "-c",
+      "from pathlib import Path;import sys,json,selftest;p=Path(sys.argv[1]);d=json.loads((p/'selftest_report.json').read_text('utf8'));r=selftest.check_gui(p);d['native_preview201']=r;(p/'selftest_report.json').write_text(json.dumps(d,ensure_ascii=False),encoding='utf8');assert r['ok_bool'] and r['detail']['preview_loaded_bool'] and sys.argv[2] in r['detail']['window_title_str'];print('native-preview-verified')",
+      "{out}/selftest",
+      "2.26.1"
+     ],
+     "env": {
+      "QT_QPA_PLATFORM": "cocoa"
+     },
+     "expect_rc": 0,
+     "expect_out": [
+      "native-preview-verified"
+     ],
+     "timeout_s": 300,
+     "cwd": "{out}"
+    },
+    {
+     "name": "本版业务验证：版本、外部 Blender、运行库和金标准",
+     "cmd": [
+      "{python}",
+      "-c",
+      "import json,sys;d=json.load(open(sys.argv[1],encoding='utf8'));r={v['name_str']:v for v in d['result_list']};assert d['n_fail_int']==0 and r['optical_probe']['detail']['version']==sys.argv[2] and r['optical_probe']['detail']['executed'] and r['imports']['detail']['n_lib_int']>=25;print('ready')",
+      "{out}/selftest/selftest_report.json",
+      "2.26.1"
+     ],
+     "expect_rc": 0,
+     "expect_out": [
+      "ready"
+     ],
+     "timeout_s": 60,
+     "cwd": "{out}"
+    }
+   ],
+   "deliverables": [
+    "{out}/selftest/selftest_report.json"
+   ],
+   "input_release_str": "transport-glb_repair-261201_0652_v2.26.1_ci_985a46",
+   "input_asset_str": "darwin-x64__dc8ddda93a649bb3.zip"
+  }
+ }
+}
