@@ -481,6 +481,19 @@
     "darwin-arm64": "1e7d0de42ed4d7f755461119c00bc21aca2ebf44ca91402da629c4d42092d0ef",
     "darwin-x64": "9c4e0573aacb93d715bfe75211122e1700719e775794f9085c2926baff390b94"
    }
+  },
+  {
+   "dir_str": "_261203_0638_v2.30.0_ci_1be0e0",
+   "version_str": "2.30.0",
+   "status_str": "staged",
+   "targets_list": [
+    "darwin-arm64",
+    "darwin-x64"
+   ],
+   "inputs_sha256_dict": {
+    "darwin-arm64": "3afb312dc6b0512f51cb6617c83d4d3047ebd5f423c96aa320a1afb039598cbc",
+    "darwin-x64": "c95bc5ecdcb8d9a590c3d4ea9bb04c5d2cb0b252a66c58b420a8ab38edee56cf"
+   }
   }
  ]
 }
