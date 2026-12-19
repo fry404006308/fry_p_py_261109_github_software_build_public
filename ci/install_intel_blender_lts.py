@@ -24,7 +24,9 @@ def main(addon):
         assert digest(disk)=='009e437b33e5e131340b8d91eb9005d69ef6f1c67eff1402953a7d40cf94638f'
         subprocess.run(['hdiutil','attach','-readonly','-nobrowse','-quiet','-mountpoint',str(mnt),str(disk)],check=True)
         try:shutil.copytree(mnt/'Blender.app',app,symlinks=True)
-        finally:subprocess.run(['hdiutil','detach','-quiet',str(mnt)],check=True)
+        finally:
+            if subprocess.run(['hdiutil','detach','-quiet',str(mnt)]).returncode!=0:
+                subprocess.run(['hdiutil','detach','-force','-quiet',str(mnt)],check=False)
     ext=Path.home()/'Library/Application Support/Blender/4.5/extensions/blender_org';ext.mkdir(parents=True,exist_ok=True)
     with zipfile.ZipFile(addon) as z:
         for member in z.namelist():
