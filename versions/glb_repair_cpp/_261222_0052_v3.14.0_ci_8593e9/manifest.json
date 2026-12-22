@@ -1,0 +1,116 @@
+{
+ "schema_str": "fry-gh-version/2",
+ "software_str": "GLB修复软件",
+ "slug_str": "glb_repair_cpp",
+ "version_str": "3.14.0",
+ "dir_str": "_261222_0052_v3.14.0_ci_8593e9",
+ "created_at_str": "2026-12-22T00:52:52-0800",
+ "targets": {
+  "darwin-arm64": {
+   "input": "inputs/darwin-arm64__GLB修复软件_v3.14.0_darwin-arm64.zip",
+   "sha256_str": "0c06bdc927f33333b8d03bd7c52c3994ba65872337148d0c2de2610b8dbb53a2",
+   "size_int": 445116287,
+   "kind": "app",
+   "exe": "GLB修复软件.app/Contents/MacOS/GLB修复软件",
+   "steps": [
+    {
+     "name": "装 Blender 5.2.2 + 3D Print Toolbox",
+     "cmd": [
+      "{python}",
+      "{assets}/ci_prepare.py",
+      "{exe}",
+      "{assets}",
+      "5.2.2"
+     ],
+     "cwd": "{out}",
+     "timeout_s": 2400,
+     "expect_rc": 0,
+     "expect_out": [
+      "ci-prepare-ok"
+     ]
+    },
+    {
+     "name": "商用 C++ SDK HR205 v1.44.0 + UL100 + 非主线程 CGL HG100 探针",
+     "cmd": [
+      "{exe}",
+      "-c",
+      "import os, threading, DracoPy, fry_component_path, fry_paths; fry_paths.mount(); import trimesh, fry_native_glb as ng; from concurrent.futures import ThreadPoolExecutor; os.environ['QT_QPA_PLATFORM']='offscreen'; from PyQt6.QtWidgets import QApplication; from VA100_main_window._inner.statusbar import StatusBar; from HG100_multiview_compare._inner import impl as mv; from U_CONSTRAINTS.UK100_prerelease_gate import UK100_prerelease_gate_facade as uk100; from U_CONSTRAINTS.UL100_rip_admission import UL100_rip_admission_facade as ul100; import HR200_glb_repair.HR200_glb_repair_facade as hr200; p=ng.paths(); lib=ng.library(p['dll']); info=ng.commercial_dist_source_info('dll'); pdef=hr200.fry_get_parameters().data_dict['param_dict']; assert 'v1.44.0' in p['dll'].parent.parent.name and ng.version()=='1.44.0' and info['commercial_dist_bool'] is True; assert 'fry_commercial_use_permitted_cpp_dist' in info['binary_path_str']; assert pdef.get('hole_large_fill_bool') is True and pdef.get('transparent_hide_new_bool') is False; assert hasattr(ng,'last_repair_report') and hasattr(lib,'hr205_repair_with_candidate_ex') and hasattr(uk100,'fry_check_constraint') and hasattr(ul100,'fry_check_constraint'); box=trimesh.creation.box(extents=(10.0,10.0,10.0)); ex=ThreadPoolExecutor(max_workers=1); is_main, r_mv = ex.submit(lambda: (threading.current_thread() is threading.main_thread(), mv.multiview_similarity(box, box.copy(), use_color=False))).result(timeout=60); ex.shutdown(); assert (not is_main) and (not r_mv.get('error')) and r_mv.get('overall',0)>=0.99 and r_mv.get('n_empty',1)==0, r_mv; app=QApplication.instance() or QApplication([]); sb=StatusBar(); sb.set_progress(0,2,'solid_fusion',sub_frac=0.5); assert sb.progress_bar.value()==25 and hasattr(DracoPy,'decode'); print('MACOS-PROBE-CPP-V3.14.0-HR205-1.44.0-OK')"
+     ],
+     "cwd": "{out}",
+     "timeout_s": 180,
+     "expect_rc": 0,
+     "expect_out": [
+      "MACOS-PROBE-CPP-V3.14.0-HR205-1.44.0-OK"
+     ]
+    },
+    {
+     "name": "selftest",
+     "cmd": [
+      "{exe}",
+      "--selftest",
+      "{out}/selftest"
+     ],
+     "cwd": "{out}",
+     "timeout_s": 3600,
+     "expect_rc": 0,
+     "expect_files": [
+      "{out}/selftest/selftest_report.json"
+     ],
+     "env": {}
+    },
+    {
+     "name": "自检报告摘要",
+     "cmd": [
+      "{python}",
+      "-c",
+      "import json,sys,pathlib;p=pathlib.Path(sys.argv[1]);d=json.loads(p.read_text(encoding='utf-8')) if p.is_file() else None;print('自检报告不存在' if d is None else '自检：%d 项必需失败 / 共 %d 项' % (d['n_fail_int'], d['n_check_int']));[print('  ✗', r.get('name_str'), (r.get('error_str') or '')[:300]) for r in (d or {}).get('result_list', []) if not r.get('ok_bool')]",
+      "{out}/selftest/selftest_report.json"
+     ],
+     "cwd": "{out}",
+     "timeout_s": 60,
+     "expect_rc": 0
+    },
+    {
+     "name": "Native Cocoa preview from the same package",
+     "cmd": [
+      "{exe}",
+      "-c",
+      "from pathlib import Path;import sys,json,selftest;p=Path(sys.argv[1]);d=json.loads((p/'selftest_report.json').read_text('utf8'));r=selftest.check_gui(p);d['native_preview201']=r;(p/'selftest_report.json').write_text(json.dumps(d,ensure_ascii=False),encoding='utf8');assert r['ok_bool'] and r['detail']['preview_loaded_bool'] and sys.argv[2] in r['detail']['window_title_str'];print('native-preview-verified')",
+      "{out}/selftest",
+      "3.14.0"
+     ],
+     "env": {
+      "QT_QPA_PLATFORM": "cocoa"
+     },
+     "expect_rc": 0,
+     "expect_out": [
+      "native-preview-verified"
+     ],
+     "timeout_s": 300,
+     "cwd": "{out}"
+    },
+    {
+     "name": "本版业务验证：17/17 + HR205 v1.44.0 + render_worker + Cocoa",
+     "cmd": [
+      "{python}",
+      "-c",
+      "import json,sys;d=json.load(open(sys.argv[1],encoding='utf8'));r={v['name_str']:v for v in d['result_list']};assert d['n_fail_int']==0 and d['n_check_int']>=17 and r['render_worker']['ok_bool'] and r['render_worker']['detail']['off_main_thread_bool'] and r['commercial_cpp_parity']['ok_bool'] and r['optical_probe']['detail']['version']==sys.argv[2] and r['optical_probe']['detail']['executed'] and r['imports']['detail']['n_lib_int']>=15;print('ready')",
+      "{out}/selftest/selftest_report.json",
+      "3.14.0"
+     ],
+     "expect_rc": 0,
+     "expect_out": [
+      "ready"
+     ],
+     "timeout_s": 60,
+     "cwd": "{out}"
+    }
+   ],
+   "deliverables": [
+    "{out}/selftest/selftest_report.json"
+   ],
+   "input_release_str": "transport-glb_repair_cpp-261222_0052_v3.14.0_ci_8593e9",
+   "input_asset_str": "darwin-arm64__0c06bdc927f33333.zip"
+  }
+ }
+}
