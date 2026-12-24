@@ -1,0 +1,130 @@
+{
+ "schema_str": "fry-gh-version/2",
+ "software_str": "fry-3d-repair-skill",
+ "slug_str": "glb_repair_cpp",
+ "version_str": "1.48.0",
+ "dir_str": "_261224_0244_v1.48.0_ci_754c96",
+ "created_at_str": "2026-12-24T02:44:47-0800",
+ "targets": {
+  "darwin-arm64": {
+   "input": "inputs/darwin-arm64__fry-3d-repair_v1.48.0_darwin-arm64.zip",
+   "sha256_str": "8bfd24461ba2f8c9566ab3088ddd1f0f408f0a810a57652a96a878a32308422d",
+   "size_int": 14347168,
+   "kind": "kit",
+   "exe": "",
+   "steps": [
+    {
+     "name": "1. macOS one-click run_demo_macos.command (darwin-arm64)",
+     "cmd": [
+      "bash",
+      "{root}/run_demo_macos.command",
+      "{out}/selftest/demo_cli",
+      "cli"
+     ],
+     "cwd": "{root}",
+     "env": {
+      "FRY_NO_PAUSE": "1"
+     },
+     "timeout_s": 900,
+     "expect_rc": 0,
+     "expect_files": [
+      "{out}/selftest/demo_cli/doctor_report.json",
+      "{out}/selftest/demo_cli/demo_summary.json",
+      "{out}/selftest/demo_cli/demo_report.md"
+     ],
+     "expect_out": [
+      "ALL PASSED"
+     ]
+    },
+    {
+     "name": "2. Direct ctypes dylib repair on 小火车 (darwin-arm64)",
+     "cmd": [
+      "{python}",
+      "{root}/scripts/fry_3d_repair.py",
+      "repair",
+      "{root}/samples/_261224_小火车.glb",
+      "{out}/selftest/ctypes_train.glb",
+      "--engine",
+      "ctypes",
+      "--print-mm",
+      "100",
+      "--json-out",
+      "{out}/selftest/ctypes_train.json",
+      "--overwrite"
+     ],
+     "cwd": "{root}",
+     "timeout_s": 300,
+     "expect_rc": 0,
+     "expect_files": [
+      "{out}/selftest/ctypes_train.glb",
+      "{out}/selftest/ctypes_train.json"
+     ]
+    },
+    {
+     "name": "3. Direct ctypes dylib repair on 派大星 (darwin-arm64)",
+     "cmd": [
+      "{python}",
+      "{root}/scripts/fry_3d_repair.py",
+      "repair",
+      "{root}/samples/_261224_派大星.glb",
+      "{out}/selftest/ctypes_patrick.glb",
+      "--engine",
+      "ctypes",
+      "--print-mm",
+      "100",
+      "--json-out",
+      "{out}/selftest/ctypes_patrick.json",
+      "--overwrite"
+     ],
+     "cwd": "{root}",
+     "timeout_s": 300,
+     "expect_rc": 0,
+     "expect_files": [
+      "{out}/selftest/ctypes_patrick.glb",
+      "{out}/selftest/ctypes_patrick.json"
+     ]
+    },
+    {
+     "name": "4. Unpack preview + batch inspect + installer (darwin-arm64)",
+     "cmd": [
+      "{python}",
+      "-c",
+      "import os, pathlib, subprocess, sys; root, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]); cli = root / 'scripts' / 'fry_3d_repair.py'; subprocess.run([sys.executable, str(cli), 'unpack', str(root / 'samples' / '_261123_箭靶.glb'), str(out / 'unpacked_target.glb'), '--mode', 'preview', '--overwrite'], check=True); subprocess.run([sys.executable, str(cli), 'batch', str(root / 'samples'), str(out / 'batch_inspect'), '--mode', 'inspect', '--overwrite'], check=True); env = dict(os.environ, HOME=str(out / 'fake_home')); subprocess.run(['bash', str(root / 'install_skill_macos_linux.sh'), 'antigravity'], env=env, check=True); assert (out / 'fake_home' / '.agents' / 'skills' / 'fry-3d-repair' / 'SKILL.md').is_file(); print('EXTRA-OK')",
+      "{root}",
+      "{out}/selftest"
+     ],
+     "cwd": "{root}",
+     "timeout_s": 300,
+     "expect_rc": 0,
+     "expect_out": [
+      "EXTRA-OK"
+     ]
+    },
+    {
+     "name": "5. Aggregate selftest_report.json & CLI==ctypes parity (darwin-arm64)",
+     "cmd": [
+      "{python}",
+      "-c",
+      "import json, pathlib, platform, sys; out = pathlib.Path(sys.argv[1]); demo = json.loads((out / 'demo_cli' / 'demo_summary.json').read_text('utf-8')); doc = json.loads((out / 'demo_cli' / 'doctor_report.json').read_text('utf-8')); ct_tr = json.loads((out / 'ctypes_train.json').read_text('utf-8')); ct_pa = json.loads((out / 'ctypes_patrick.json').read_text('utf-8')); bat = json.loads((out / 'batch_inspect' / 'batch_summary.json').read_text('utf-8')); by_model = {r['model']: r['repair'] for r in demo['results']}; assert doc['ok'] is True, doc; assert demo['meta']['all_passed'] is True, demo['meta']; assert len(demo['results']) == 3; assert ct_tr['status'] == 0 and ct_pa['status'] == 0; assert ct_tr['output_sha256'] == by_model['_261224_小火车.glb']['output_sha256'], 'ctypes vs cli train mismatch'; assert ct_pa['output_sha256'] == by_model['_261224_派大星.glb']['output_sha256'], 'ctypes vs cli patrick mismatch'; rep = {'schema': 'fry-skill-macos-verify/1', 'target': sys.argv[2], 'macos_ver': platform.mac_ver()[0], 'machine': platform.machine(), 'doctor': doc, 'demo': demo, 'ctypes_train': ct_tr, 'ctypes_patrick': ct_pa, 'batch_inspect_count': len(bat['results']), 'ok_bool': True, 'n_check_int': 6, 'n_fail_int': 0}; (out / 'selftest_report.json').write_text(json.dumps(rep, ensure_ascii=False, indent=2) + '\\n', encoding='utf-8'); print('MACOS-SKILL-VERIFY-ALL-OK', sys.argv[2], {k: v['output_sha256'][:16] for k, v in by_model.items()})",
+      "{out}/selftest",
+      "darwin-arm64"
+     ],
+     "cwd": "{root}",
+     "timeout_s": 120,
+     "expect_rc": 0,
+     "expect_files": [
+      "{out}/selftest/selftest_report.json"
+     ],
+     "expect_out": [
+      "MACOS-SKILL-VERIFY-ALL-OK"
+     ]
+    }
+   ],
+   "deliverables": [
+    "{out}/selftest/selftest_report.json"
+   ],
+   "input_release_str": "transport-glb_repair_cpp-261224_0244_v1.48.0_ci_754c96",
+   "input_asset_str": "darwin-arm64__8bfd24461ba2f8c9.zip"
+  }
+ }
+}
